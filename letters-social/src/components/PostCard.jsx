@@ -1,10 +1,13 @@
-function PostCard({ post, onLike }) {
+function PostCard({ post, onLike, onDelete }) {
   console.log("Render PostCard:", post.id);
 
   return (
     <article className="post-card">
       <div className="post-meta">
-        <strong>{post.author}</strong>
+        <div>
+          <strong>{post.author}</strong>
+          {post.topic && <span className="topic-badge">{post.topic}</span>}
+        </div>
         <span>{post.time}</span>
       </div>
       <p>{post.content}</p>
@@ -13,6 +16,15 @@ function PostCard({ post, onLike }) {
         <button type="button" onClick={() => onLike(post.id)}>
           Thích
         </button>
+        {onDelete && (
+          <button
+            type="button"
+            className="delete-button"
+            onClick={() => onDelete(post.id)}
+          >
+            Xóa
+          </button>
+        )}
       </div>
     </article>
   );
