@@ -11,15 +11,16 @@ function NewsFeed({ posts, onLike, onDelete }) {
 
   if (posts.length === 0) {
     return (
-      <p className="empty-feed">
-        Chưa có bài viết nào. Hãy đăng bài đầu tiên!
-      </p>
+      <section className="empty-feed" role="status">
+        <span className="empty-icon" aria-hidden="true">✧</span>
+        <h3>Chưa có bài viết nào</h3>
+        <p>Hãy thử chọn chủ đề khác hoặc đăng bài chia sẻ đầu tiên nhé!</p>
+      </section>
     );
   }
 
   return (
-    <section className="feed">
-      <h2>Bảng tin ({posts.length} bài viết)</h2>
+    <section className="feed" aria-label="Danh sách bài viết">
       {posts.map((post) => (
         <PostCard
           key={post.id}

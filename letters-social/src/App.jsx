@@ -5,6 +5,8 @@ import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
 
+const topics = ["React", "JavaScript", "UI/UX", "Chia sẻ học tập"];
+
 function App() {
   const [posts, setPosts] = useState(initialPosts);
   const [showFeed, setShowFeed] = useState(true);
@@ -54,6 +56,12 @@ function App() {
       (selectedTopic === "Tất cả" || post.topic === selectedTopic) &&
       (!likedOnly || post.liked)
   );
+  const topicCounts = topics.map((topic) => ({
+    name: topic,
+    count: posts.filter((post) => post.topic === topic).length,
+  }));
+  const likedCount = posts.filter((post) => post.liked).length;
+  const totalLikes = posts.reduce((total, post) => total + post.likes, 0);
 
   function clearFilters() {
     setSelectedTopic("Tất cả");
@@ -70,57 +78,213 @@ function App() {
   return (
     <>
       <Header />
-      <main className="page">
-        <div className="main-actions">
-          <button type="button" onClick={() => setShowForm((prev) => !prev)}>
-            {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
-          </button>
-          <button type="button" onClick={() => setShowFeed((prev) => !prev)}>
-            {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
-          </button>
-        </div>
-        {showForm && <CreatePostForm onAddPost={handleAddPost} />}
-        {showFeed && (
-          <>
-            <div className="feed-controls">
-              <label htmlFor="topic-filter">
-                Chủ đề:
-                <select
-                  id="topic-filter"
-                  value={selectedTopic}
-                  onChange={(e) => setSelectedTopic(e.target.value)}
-                >
-                  <option value="Tất cả">Tất cả</option>
-                  <option value="React">React</option>
-                  <option value="JavaScript">JavaScript</option>
-                  <option value="UI/UX">UI/UX</option>
-                  <option value="Chia sẻ học tập">Chia sẻ học tập</option>
-                </select>
-              </label>
-              <label className="liked-filter">
-                <input
-                  type="checkbox"
-                  checked={likedOnly}
-                  onChange={(e) => setLikedOnly(e.target.checked)}
-                />
-                Chỉ xem bài đã thích
-              </label>
-            </div>
-            <p className="feed-count">
-              Đang hiển thị {filteredPosts.length}/{posts.length} bài viết
+      <main className="app-shell">
+        <section className="welcome-banner">
+          <div className="welcome-copy">
+            <span className="eyebrow">BẢNG TIN LỚP HỌC</span>
+            <h1>Chia sẻ điều bạn vừa học được.</h1>
+            <p>
+              Một góc nhỏ để lưu lại ý tưởng, hỏi đáp và cùng nhau tiến bộ mỗi
+              ngày.
             </p>
-            {hasActiveFilters && (
-              <button type="button" onClick={clearFilters}>
-                Xóa bộ lọc
-              </button>
+            <button
+              type="button"
+              className="button-primary"
+              onClick={() => setShowForm((prev) => !prev)}
+              aria-expanded={showForm}
+              aria-controls={showForm ? "create-post-form" : undefined}
+            >
+              <span aria-hidden="true">{showForm ? "−" : "+"}</span>
+              {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
+            </button>
+          </div>
+          <div className="welcome-decoration" aria-hidden="true">
+            <div className="decoration-orbit orbit-one" />
+            <div className="decoration-orbit orbit-two" />
+            <div className="decoration-note note-one">✦</div>
+            <div className="decoration-note note-two">✎</div>
+            <div className="decoration-center">L</div>
+          </div>
+          <div className="welcome-stats" aria-label="Thống kê bảng tin">
+            <div className="welcome-stat">
+              <span className="stat-icon" aria-hidden="true">▤</span>
+              <span><strong>{posts.length}</strong><small>Bài viết</small></span>
+            </div>
+            <div className="welcome-stat">
+              <span className="stat-icon heart-icon" aria-hidden="true">♡</span>
+              <span><strong>{totalLikes}</strong><small>Lượt thích</small></span>
+            </div>
+            <div className="welcome-stat">
+              <span className="stat-icon topic-icon" aria-hidden="true">⌘</span>
+              <span><strong>{topics.length}</strong><small>Chủ đề</small></span>
+            </div>
+          </div>
+        </section>
+
+        <div className="dashboard-layout">
+          <section className="feed-column" aria-label="Bảng tin">
+            {showForm && (
+              <div id="create-post-form">
+                <CreatePostForm onAddPost={handleAddPost} />
+              </div>
             )}
-            <NewsFeed
-              posts={filteredPosts}
-              onLike={handleLike}
-              onDelete={handleDelete}
-            />
-          </>
-        )}
+
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">CẬP NHẬT MỚI NHẤT</span>
+                <h2>Bảng tin lớp học</h2>
+                <p>Những chia sẻ mới từ cộng đồng của bạn.</p>
+              </div>
+              <button
+                type="button"
+                className="button-secondary feed-toggle"
+                onClick={() => setShowFeed((prev) => !prev)}
+                aria-expanded={showFeed}
+              >
+                <span aria-hidden="true">{showFeed ? "◉" : "◎"}</span>
+                {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
+              </button>
+            </div>
+
+            {showFeed ? (
+              <>
+                <div className="feed-toolbar">
+                  <label className="topic-filter" htmlFor="topic-filter">
+                    <span className="control-label">Chủ đề</span>
+                    <select
+                      id="topic-filter"
+                      value={selectedTopic}
+                      onChange={(e) => setSelectedTopic(e.target.value)}
+                    >
+                      <option value="Tất cả">Tất cả chủ đề</option>
+                      {topics.map((topic) => (
+                        <option key={topic} value={topic}>{topic}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="liked-filter">
+                    <input
+                      type="checkbox"
+                      checked={likedOnly}
+                      onChange={(e) => setLikedOnly(e.target.checked)}
+                    />
+                    <span className="custom-checkbox" aria-hidden="true">✓</span>
+                    Chỉ xem bài đã thích
+                  </label>
+                  <div className="feed-toolbar-end">
+                    <span className="feed-count">
+                      <strong>{filteredPosts.length}</strong>/{posts.length} bài
+                    </span>
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={clearFilters}
+                      >
+                        Xóa lọc
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <NewsFeed
+                  posts={filteredPosts}
+                  onLike={handleLike}
+                  onDelete={handleDelete}
+                />
+              </>
+            ) : (
+              <div className="feed-hidden-state">
+                <span className="empty-icon" aria-hidden="true">◉</span>
+                <h3>Bảng tin đang được thu gọn</h3>
+                <p>Bật lại bảng tin để xem các bài viết mới nhất của lớp.</p>
+                <button
+                  type="button"
+                  className="button-primary"
+                  onClick={() => setShowFeed(true)}
+                >
+                  Hiện bảng tin
+                </button>
+              </div>
+            )}
+          </section>
+
+          <aside className="sidebar" aria-label="Thông tin lớp học">
+            <section className="sidebar-card community-card">
+              <div className="sidebar-card-heading">
+                <div>
+                  <span className="eyebrow">CỘNG ĐỒNG</span>
+                  <h2>Lớp Ứng dụng Web</h2>
+                </div>
+                <span className="online-dot" aria-label="Đang hoạt động" />
+              </div>
+              <p className="sidebar-description">
+                Cùng học React, chia sẻ tiến độ và truyền cảm hứng cho nhau.
+              </p>
+              <div className="community-members">
+                <div className="member-avatars" aria-hidden="true">
+                  <span>MA</span><span>QB</span><span>HN</span><span>+2</span>
+                </div>
+                <span>{posts.length} bài chia sẻ trong lớp</span>
+              </div>
+              <div className="community-highlight">
+                <span className="highlight-icon" aria-hidden="true">✦</span>
+                <p><strong>{likedCount}</strong> bài viết bạn đã yêu thích</p>
+              </div>
+            </section>
+
+            <section className="sidebar-card topics-card">
+              <div className="sidebar-section-heading">
+                <div>
+                  <span className="eyebrow">KHÁM PHÁ</span>
+                  <h2>Chủ đề nổi bật</h2>
+                </div>
+                <span className="topic-total">{topics.length}</span>
+              </div>
+              <button
+                type="button"
+                className={`topic-link ${selectedTopic === "Tất cả" ? "is-active" : ""}`}
+                onClick={() => setSelectedTopic("Tất cả")}
+                aria-pressed={selectedTopic === "Tất cả"}
+              >
+                <span className="topic-dot topic-dot-all" />
+                <span>Tất cả bài viết</span>
+                <strong>{posts.length}</strong>
+              </button>
+              {topicCounts.map(({ name, count }, index) => (
+                <button
+                  type="button"
+                  key={name}
+                  className={`topic-link ${selectedTopic === name ? "is-active" : ""}`}
+                  onClick={() => setSelectedTopic(name)}
+                  aria-pressed={selectedTopic === name}
+                >
+                  <span className={`topic-dot topic-dot-${index + 1}`} />
+                  <span>{name}</span>
+                  <strong>{count}</strong>
+                </button>
+              ))}
+            </section>
+
+            <section className="sidebar-card tip-card">
+              <span className="tip-icon" aria-hidden="true">✧</span>
+              <span className="eyebrow">GỢI Ý NHỎ</span>
+              <h2>Chia sẻ để cùng tiến bộ</h2>
+              <p>
+                Một câu hỏi thú vị hoặc mẹo nhỏ của bạn có thể giúp cả lớp học
+                tốt hơn.
+              </p>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setShowForm(true)}
+                aria-expanded={showForm}
+                aria-controls={showForm ? "create-post-form" : undefined}
+              >
+                Chia sẻ ngay <span aria-hidden="true">→</span>
+              </button>
+            </section>
+          </aside>
+        </div>
       </main>
       <Footer />
     </>
