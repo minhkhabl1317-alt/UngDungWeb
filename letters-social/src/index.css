@@ -171,3 +171,50 @@ button:disabled {
   font-size: 13px;
   margin-top: 8px;
 }
+
+.empty-feed {
+  padding: 22px;
+  border-radius: 10px;
+  background: #eef7ff;
+  color: #15527b;
+}
+
+.main-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.feed-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 12px;
+  background: white;
+  border-radius: 10px;
+}
+
+.feed-controls select {
+  padding: 8px;
+  border-radius: 6px;
+  margin-left: 8px;
+}
+
+.liked-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.feed-count {
+  color: #64748b;
+  font-size: 14px;
+  margin: 12px 0 8px;
+}
+
+.post-card button {
+  margin: 6px 8px 6px 0;
+  cursor: pointer;
+}

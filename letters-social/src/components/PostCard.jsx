@@ -1,5 +1,9 @@
+import { useState } from "react";
+
 function PostCard({ post, onLike, onDelete }) {
   console.log("Render PostCard:", post.id);
+  const [expanded, setExpanded] = useState(false);
+  const isLongPost = post.content.length > 120;
 
   return (
     <article className="post-card">
@@ -10,11 +14,23 @@ function PostCard({ post, onLike, onDelete }) {
         </div>
         <span>{post.time}</span>
       </div>
-      <p>{post.content}</p>
+      <p>
+        {expanded || !isLongPost
+          ? post.content
+          : `${post.content.slice(0, 120)}...`}
+      </p>
+      {isLongPost && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+        >
+          {expanded ? "Thu gọn" : "Xem thêm"}
+        </button>
+      )}
       <div className="post-actions">
-        <span>{post.likes} lượt thích</span>
         <button type="button" onClick={() => onLike(post.id)}>
-          Thích
+          {post.liked ? "❤️ Đã thích" : "♡ Thích"} ({post.likes})
         </button>
         {onDelete && (
           <button
