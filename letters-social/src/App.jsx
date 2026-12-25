@@ -3,10 +3,17 @@ import Header from "./components/Header";
 import CreatePostForm from "./components/CreatePostForm";
 import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
+import ProfileModal from "./components/ProfileModal";
 import { initialPosts } from "./data/posts";
 import { getPosts, sendPost } from "./services/postService";
 
 const topics = ["React", "JavaScript", "UI/UX", "Chia sẻ học tập", "Công nghệ"];
+const defaultProfile = {
+  name: "Nguyễn Minh Kha",
+  role: "Sinh viên UDD",
+  bio: "Đang học React và xây dựng cộng đồng chia sẻ kiến thức.",
+  avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=85",
+};
 
 function App() {
   const [posts, setPosts] = useState(initialPosts);
@@ -18,6 +25,21 @@ function App() {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profile, setProfile] = useState(() => {
+    try {
+      const saved = localStorage.getItem("letters-social-profile");
+      return saved ? { ...defaultProfile, ...JSON.parse(saved) } : defaultProfile;
+    } catch {
+      return defaultProfile;
+    }
+  });
+
+  function saveProfile(nextProfile) {
+    setProfile(nextProfile);
+    localStorage.setItem("letters-social-profile", JSON.stringify(nextProfile));
+    setProfileOpen(false);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -145,8 +167,15 @@ function App() {
 
   return (
     <>
-      <Header />
-      <main className="app-shell">
+      <Header profile={profile} onOpenProfile={() => setProfileOpen(true)} />
+      {profileOpen && (
+        <ProfileModal
+          profile={profile}
+          onClose={() => setProfileOpen(false)}
+          onSave={saveProfile}
+        />
+      )}
+      <main className="app-shell" id="trang-chu">
         <section className="welcome-banner">
           <div className="welcome-copy">
             <span className="eyebrow">BẢNG TIN LỚP HỌC</span>
@@ -190,7 +219,7 @@ function App() {
         </section>
 
         <div className="dashboard-layout">
-          <section className="feed-column" aria-label="Bảng tin">
+          <section className="feed-column" id="bang-tin" aria-label="Bảng tin">
             {showForm && (
               <div id="create-post-form">
                 {sending && (
@@ -322,8 +351,15 @@ function App() {
                 </div>
                 <span className="online-dot" aria-label="Đang hoạt động" />
               </div>
+              <div className="profile-summary">
+                <img src={profile.avatar} alt="" />
+                <div>
+                  <strong>{profile.name}</strong>
+                  <span>{profile.role}</span>
+                </div>
+              </div>
               <p className="sidebar-description">
-                Cùng học React, chia sẻ tiến độ và truyền cảm hứng cho nhau.
+                {profile.bio || "Cùng học React, chia sẻ tiến độ và truyền cảm hứng cho nhau."}
               </p>
               <div className="community-members">
                 <div className="member-avatars" aria-hidden="true">
@@ -337,7 +373,7 @@ function App() {
               </div>
             </section>
 
-            <section className="sidebar-card topics-card">
+            <section className="sidebar-card topics-card" id="chu-de">
               <div className="sidebar-section-heading">
                 <div>
                   <span className="eyebrow">KHÁM PHÁ</span>
