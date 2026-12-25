@@ -1127,6 +1127,54 @@ textarea:focus-visible {
   margin-top: 2px;
 }
 
+.api-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.api-post-counts {
+  display: flex;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.api-post-counts span {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #efedff;
+  color: #6658c9;
+}
+
+.reload-api-button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.api-status {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.api-loading {
+  border: 1px solid #ddd8ff;
+  background: #f7f5ff;
+  color: #6253bd;
+}
+
+.api-error {
+  border: 1px solid #f2ccd2;
+  background: #fff5f6;
+  color: #b63c4b;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

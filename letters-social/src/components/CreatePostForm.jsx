@@ -9,7 +9,7 @@ function sanitizeText(rawText) {
     .trim();
 }
 
-function CreatePostForm({ onAddPost }) {
+function CreatePostForm({ onAddPost, sending = false }) {
   const [author, setAuthor] = useState("");
   const [topic, setTopic] = useState("React");
   const [content, setContent] = useState("");
@@ -35,7 +35,7 @@ function CreatePostForm({ onAddPost }) {
     return nextErrors;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     const cleanAuthor = sanitizeText(author);
@@ -47,16 +47,18 @@ function CreatePostForm({ onAddPost }) {
       return;
     }
 
-    onAddPost({
+    const success = await onAddPost({
       author: cleanAuthor,
       topic,
       content: cleanContent,
     });
 
-    setAuthor("");
-    setTopic("React");
-    setContent("");
-    setErrors({});
+    if (success) {
+      setAuthor("");
+      setTopic("React");
+      setContent("");
+      setErrors({});
+    }
   }
 
   return (
@@ -93,11 +95,13 @@ function CreatePostForm({ onAddPost }) {
             id="topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
+            disabled={sending}
           >
             <option value="React">React</option>
             <option value="JavaScript">JavaScript</option>
             <option value="UI/UX">UI/UX</option>
             <option value="Chia sẻ học tập">Chia sẻ học tập</option>
+            <option value="Công nghệ">Công nghệ</option>
           </select>
         </div>
 
@@ -126,8 +130,12 @@ function CreatePostForm({ onAddPost }) {
           )}
         </div>
 
-        <button type="submit" className="button-primary submit-post">
-          Đăng bài <span aria-hidden="true">↗</span>
+        <button
+          type="submit"
+          className="button-primary submit-post"
+          disabled={sending}
+        >
+          {sending ? "Đang gửi..." : "Đăng bài"} <span aria-hidden="true">↗</span>
         </button>
       </form>
     </section>

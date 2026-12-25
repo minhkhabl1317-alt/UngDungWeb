@@ -4,8 +4,9 @@ import CreatePostForm from "./components/CreatePostForm";
 import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
+import { getPosts, sendPost } from "./services/postService";
 
-const topics = ["React", "JavaScript", "UI/UX", "Chia sẻ học tập"];
+const topics = ["React", "JavaScript", "UI/UX", "Chia sẻ học tập", "Công nghệ"];
 
 function App() {
   const [posts, setPosts] = useState(initialPosts);
@@ -13,25 +14,86 @@ function App() {
   const [showForm, setShowForm] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState("Tất cả");
   const [likedOnly, setLikedOnly] = useState(false);
-  console.log("Render App");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
-  function handleAddPost(newPostData) {
-    const now = new Date();
-    const formattedTime = now.toLocaleTimeString("vi-VN", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    const newPost = {
-      id: Date.now(),
-      author: newPostData.author,
-      topic: newPostData.topic,
-      time: formattedTime,
-      content: newPostData.content,
-      likes: 0,
-      liked: false,
-    };
+  useEffect(() => {
+    const controller = new AbortController();
 
-    setPosts((prev) => [newPost, ...prev]);
+    async function loadPosts() {
+      try {
+        setLoading(true);
+        setError("");
+        const apiPosts = await getPosts(controller.signal);
+        setPosts((current) => [
+          ...current.filter((post) => !String(post.id).startsWith("api-")),
+          ...apiPosts,
+        ]);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError(err.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    loadPosts();
+    return () => controller.abort();
+  }, []);
+
+  async function handleAddPost(newPostData) {
+    try {
+      setSending(true);
+      setSendError("");
+      await sendPost(newPostData);
+
+      const now = new Date();
+      const formattedTime = now.toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const newPost = {
+        id: `local-${Date.now()}`,
+        author: newPostData.author,
+        topic: newPostData.topic,
+        time: formattedTime,
+        content: newPostData.content,
+        likes: 0,
+        liked: false,
+        comments: [],
+      };
+
+      setPosts((prev) => [newPost, ...prev]);
+      setShowForm(false);
+      setShowFeed(true);
+      setSelectedTopic("Tất cả");
+      setLikedOnly(false);
+      return true;
+    } catch (err) {
+      setSendError(err.message);
+      return false;
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function reloadPosts() {
+    try {
+      setLoading(true);
+      setError("");
+      const apiPosts = await getPosts();
+      setPosts((current) => [
+        ...current.filter((post) => !String(post.id).startsWith("api-")),
+        ...apiPosts,
+      ]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   function handleLike(id) {
@@ -62,6 +124,12 @@ function App() {
   }));
   const likedCount = posts.filter((post) => post.liked).length;
   const totalLikes = posts.reduce((total, post) => total + post.likes, 0);
+  const apiPostCount = posts.filter((post) =>
+    String(post.id).startsWith("api-")
+  ).length;
+  const localPostCount = posts.filter((post) =>
+    String(post.id).startsWith("local-")
+  ).length;
 
   function clearFilters() {
     setSelectedTopic("Tất cả");
@@ -125,7 +193,20 @@ function App() {
           <section className="feed-column" aria-label="Bảng tin">
             {showForm && (
               <div id="create-post-form">
-                <CreatePostForm onAddPost={handleAddPost} />
+                {sending && (
+                  <p className="api-status api-loading" role="status">
+                    Đang gửi bài viết...
+                  </p>
+                )}
+                {sendError && (
+                  <p className="api-status api-error" role="alert">
+                    {sendError}
+                  </p>
+                )}
+                <CreatePostForm
+                  onAddPost={handleAddPost}
+                  sending={sending}
+                />
               </div>
             )}
 
@@ -186,6 +267,30 @@ function App() {
                     )}
                   </div>
                 </div>
+                <div className="api-status-row">
+                  <div className="api-post-counts">
+                    {apiPostCount > 0 && <span>API: {apiPostCount}</span>}
+                    {localPostCount > 0 && <span>Cục bộ: {localPostCount}</span>}
+                  </div>
+                  <button
+                    type="button"
+                    className="text-button reload-api-button"
+                    onClick={reloadPosts}
+                    disabled={loading}
+                  >
+                    {loading ? "Đang tải..." : "Tải lại từ API"}
+                  </button>
+                </div>
+                {loading && (
+                  <p className="api-status api-loading" role="status">
+                    Đang tải bài viết từ API...
+                  </p>
+                )}
+                {error && (
+                  <p className="api-status api-error" role="alert">
+                    {error}. Đang dùng dữ liệu mẫu.
+                  </p>
+                )}
                 <NewsFeed
                   posts={filteredPosts}
                   onLike={handleLike}
