@@ -4,6 +4,7 @@ import CreatePostForm from "./components/CreatePostForm";
 import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
 import ProfileModal from "./components/ProfileModal";
+import MapView from "./components/MapView";
 import { initialPosts } from "./data/posts";
 import { getPosts, sendPost } from "./services/postService";
 
@@ -26,6 +27,9 @@ function App() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState(null);
+  const [locationForPost, setLocationForPost] = useState(null);
   const [profile, setProfile] = useState(() => {
     try {
       const saved = localStorage.getItem("letters-social-profile");
@@ -83,6 +87,7 @@ function App() {
         topic: newPostData.topic,
         time: formattedTime,
         content: newPostData.content,
+        location: locationForPost,
         likes: 0,
         liked: false,
         comments: [],
@@ -93,6 +98,7 @@ function App() {
       setShowFeed(true);
       setSelectedTopic("Tất cả");
       setLikedOnly(false);
+      setLocationForPost(null);
       return true;
     } catch (err) {
       setSendError(err.message);
@@ -254,7 +260,45 @@ function App() {
                 <span aria-hidden="true">{showFeed ? "◉" : "◎"}</span>
                 {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
               </button>
+              <button
+                type="button"
+                className="button-secondary map-toggle"
+                onClick={() => setShowMap((prev) => !prev)}
+                aria-expanded={showMap}
+              >
+                <span aria-hidden="true">⌖</span>
+                {showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}
+              </button>
             </div>
+
+            {showMap && (
+              <section className="map-panel">
+                <h2>Bản đồ cộng đồng Letters Social Mini</h2>
+                <MapView onLocationChange={setSelectedLocation} />
+                {selectedLocation ? (
+                  <>
+                    <p>
+                      Đã chọn: {selectedLocation.lat.toFixed(5)},{" "}
+                      {selectedLocation.lng.toFixed(5)}
+                    </p>
+                    <button
+                      type="button"
+                      className="button-primary location-button"
+                      onClick={() => setLocationForPost(selectedLocation)}
+                    >
+                      Sử dụng vị trí này cho bài đăng
+                    </button>
+                    {locationForPost && (
+                      <p className="location-attached" role="status">
+                        Đã đính kèm vị trí vào bài đăng mới.
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p>Nhấn vào bản đồ để chọn vị trí.</p>
+                )}
+              </section>
+            )}
 
             {showFeed ? (
               <>

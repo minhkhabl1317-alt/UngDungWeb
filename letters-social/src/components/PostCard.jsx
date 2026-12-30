@@ -29,6 +29,13 @@ function PostCard({ post, onLike, onDelete }) {
           ? post.content
           : `${post.content.slice(0, 120)}...`}
       </p>
+      {post.location && (
+        <p className="post-location">
+          <span aria-hidden="true">⌖</span> Có vị trí đính kèm
+          {" · "}
+          {post.location.lat.toFixed(5)}, {post.location.lng.toFixed(5)}
+        </p>
+      )}
       {isLongPost && (
         <button
           type="button"
