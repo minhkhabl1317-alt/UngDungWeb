@@ -27,7 +27,7 @@ function App() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
-  const [showMap, setShowMap] = useState(false);
+  const [showMap, setShowMap] = useState(true);
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [locationForPost, setLocationForPost] = useState(null);
   const [profile, setProfile] = useState(() => {
