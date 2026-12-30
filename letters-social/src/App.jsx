@@ -251,24 +251,26 @@ function App() {
                 <h2>Bảng tin lớp học</h2>
                 <p>Những chia sẻ mới từ cộng đồng của bạn.</p>
               </div>
-              <button
-                type="button"
-                className="button-secondary feed-toggle"
-                onClick={() => setShowFeed((prev) => !prev)}
-                aria-expanded={showFeed}
-              >
-                <span aria-hidden="true">{showFeed ? "◉" : "◎"}</span>
-                {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
-              </button>
-              <button
-                type="button"
-                className="button-secondary map-toggle"
-                onClick={() => setShowMap((prev) => !prev)}
-                aria-expanded={showMap}
-              >
-                <span aria-hidden="true">⌖</span>
-                {showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}
-              </button>
+              <div className="section-actions">
+                <button
+                  type="button"
+                  className="button-secondary feed-toggle"
+                  onClick={() => setShowFeed((prev) => !prev)}
+                  aria-expanded={showFeed}
+                >
+                  <span aria-hidden="true">{showFeed ? "◉" : "◎"}</span>
+                  {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
+                </button>
+                <button
+                  type="button"
+                  className="button-secondary map-toggle"
+                  onClick={() => setShowMap((prev) => !prev)}
+                  aria-expanded={showMap}
+                >
+                  <span aria-hidden="true">⌖</span>
+                  {showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}
+                </button>
+              </div>
             </div>
 
             {showMap && (
